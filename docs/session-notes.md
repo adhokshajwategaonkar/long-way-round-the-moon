@@ -11,7 +11,7 @@ The album plays from your own file, and the music is cued so that each song's ke
 
 - **Where it lives now:** a public GitHub repo, github.com/adhokshajwategaonkar/long-way-round-the-moon, served by GitHub Pages at https://adhokshajwategaonkar.github.io/long-way-round-the-moon/ . On Adho's Mac the folder is `Documents/Documents - Ankit’s MacBook Air/long-way-round-the-moon`.
 - **Where it started:** a private Claude artifact (https://claude.ai/artifact/CpSw4Dxd8Kx2whCNpiYQiD), versions v1 to v9. That artifact is no longer the current copy.
-- **These notes and the album-walk skill** live in the repo under `docs/` and `skill/`, and are refreshed after every round.
+- **These notes** live in the repo under `docs/`. The album-walk skill that grew out of them is public at github.com/adhokshajwategaonkar/album-walk .
 - **Who it is for:** a personal homage by Adho, shown on his portfolio.
 - **Starting point:** the reference was "East Is Up" (https://vrarora.vercel.app/labs/east-is-up/), a scroll-driven walking museum of Twenty One Pilots lore. The first session could not open it and worked from screen recordings. In v12 it was opened and studied directly (see section 3).
 
