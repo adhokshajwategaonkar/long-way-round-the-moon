@@ -92,6 +92,11 @@ Each round below is Adho's feedback followed by what changed.
 - **Asked for:** the opening screen still did not look its best; better font, size, palette and texture.
 - **Changed:** the title is now Fraunces Light (soft, optical size 144) in two large lines, "The long way / round the Moon", sentence case, tight tracking, in warm cream with a faint amber glow. Above it, one small amber mono line: "Pink Floyd · 1973 · on foot". The heartbeat line is shorter and traced in amber. Begin is a frosted pill with the eclipse dot; it fills cream on hover or focus. The palette on this screen comes from the eclipse corona (cream, amber, ember, warm grey) instead of cold blue-grey. Texture: a warm glow behind the eclipse, faint film scan lines, and a darker warm vignette, on top of the shared grain. The block sits higher so it clears the place rail. The old thin, wide-spaced lowercase Jost title read as a generic ambient page.
 
+### v15: phones held sideways, and faster walking on touch
+- **Asked for:** ask phone visitors to turn the phone to landscape before the walk, and find a faster way to move on a phone than many short swipes, without losing the exploring. Then: none of this may change the laptop version.
+- **Changed (phones only):** a phone is a coarse pointer with a screen whose short side is under 600px; the page adds `html.phone` and every new rule hangs off it, so laptops and tablets are untouched. Held upright, a phone sees a full-screen "Turn your phone sideways" card with a tilting phone, over the opening screen; turning the phone removes it, and "Stay upright" dismisses it for the visit. On Begin with the phone sideways, Android goes full screen and locks landscape; iPhone keeps its bars (Safari has no page full screen). Walking: a vertical swipe now covers ground in proportion to the screen height (0.14 per px at 700px tall, up to 0.3), so a 200px drag covers about twice what it did; a flick carries on after the finger lifts and slows like a page scroll (capped at 170 units/s, decay 2.2/s), so a 200px flick covers about 130 units; touching again stops it. A "Walk" pill bottom right walks on by itself at 11 units/s, about one sentence of the notes every four seconds, while you swipe sideways to look; it turns into "Pause" in the HUD's accent colour and stops at the end or on rewind. The whole route (about 3,730 units) is about 28 flicks, or under six minutes of Walk. The landscape opening screen drops the small kicker line and status line and sits above the place rail; the plaque, hint and rail are tightened to fit a 360px tall screen.
+- **Trade-off:** a hard flick skips notes the same way fast scrolling on a laptop does. Walk is the way to see everything without effort.
+
 ## 4. What the feedback taught (design rules that came out of this)
 
 1. **Never stop or slow the walker.** No holds, no interstitial screens. If text needs more time, lengthen the path.
@@ -108,6 +113,7 @@ Each round below is Adho's feedback followed by what changed.
 12. **Nothing stands on the path that the camera would pass through**, except things meant to be walked through (doors, gates, cloud).
 13. **Texture makes it rich:** moving grain, dust at several sizes, warm points of light, hatching in drawings.
 14. **The opening screen is a title card, not a landing page:** one large display line in a characterful serif, one tiny mono line above it, one button. Take its palette from the scene behind it.
+15. **Phones are their own layout, never at the laptop's expense.** Ask for landscape, then give a flick with momentum and a Walk button that moves on by itself while you look. Gate every phone rule on one `phone` class.
 
 ## 5. The current design
 
@@ -133,6 +139,7 @@ Each round below is Adho's feedback followed by what changed.
 - **Low on the left or right:** the story plaque.
 - **Bottom:** the journey scale. Click a place to go there; hover for its name.
 - **End of the route:** "Walk me back" rewinds the whole route in under four seconds.
+- **Phones only:** a "Turn your phone sideways" card while held upright ("Stay upright" skips it); swipe up to walk with momentum, sideways to look; a "Walk" / "Pause" pill bottom right that walks on by itself.
 
 ### The story notes (current wording)
 
@@ -197,4 +204,4 @@ That workspace is temporary. The published artifact is the durable copy: its HTM
 - Previews on phones (iOS may block a new audio element started outside a tap) not tested.
 - Switching to your own copy mid-walk was checked by reading the code, not by picking a file in the browser.
 - In The Great Gig in the Sky, light text has the weakest contrast against the pink hills.
-- Phone portrait layout received only a quick check.
+- v15 phone changes were checked in the desktop app's browser pane, emulating a 740x360 phone sideways and a 375x812 phone upright, with synthetic touch events for the flick. Not yet tried on a real phone: how the flick feels under a thumb, the Android full screen and lock, and iPhone Safari's bars eating into a 360px tall view.

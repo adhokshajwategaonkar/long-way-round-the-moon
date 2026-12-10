@@ -176,6 +176,32 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   .tip small{display:none}
 }
 @media (prefers-reduced-motion:reduce){ #gate,#hud,#endnote,#veil,#plaque,#pl-t span{transition-duration:.01s} #song.swap #song-t{animation:none} }
+
+/* ---------- phones only (html.phone: a touch screen whose short side is under 600px). Laptops never get any of this. ---------- */
+#turn,#walk{display:none}
+html.phone #turn{position:fixed;inset:0;z-index:9;display:none;place-content:center;justify-items:center;gap:18px;text-align:center;padding:32px;
+  background:rgba(8,5,3,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#F3E9D8}
+@media (orientation:portrait){ html.phone:not(.upright) #turn{display:grid} }
+#turn svg{width:64px;height:64px;color:#F2B37A;animation:tilt 2.6s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes tilt{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+#turn p{margin:0;font:300 26px/1.2 'Fraunces',var(--f-serif);font-variation-settings:'opsz' 144,'SOFT' 100}
+#turn small{font:420 14px/1.5 var(--f-ui);opacity:.7;max-width:17rem}
+#turn button{margin-top:10px;opacity:.6;border-bottom:1px solid currentColor;padding-bottom:3px}
+@media (prefers-reduced-motion:reduce){ #turn svg{animation:none;transform:rotate(-90deg)} }
+html.phone #walk{position:absolute;right:14px;bottom:14px;display:flex;align-items:center;gap:9px;pointer-events:auto;padding:10px 16px 10px 12px;border-radius:999px;
+  border:1px solid currentColor;background:rgba(10,8,6,.28);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#walk svg{width:14px;height:14px}
+html.phone #walk.on{background:var(--hot);border-color:var(--hot);color:#fff}
+html.phone #scale{width:calc(100vw - 250px);left:calc(50% - 50px)}
+html.phone #hint{white-space:normal;text-align:center;width:min(70vw,340px)}
+@media (orientation:landscape){
+  html.phone #hint{bottom:88px}
+  html.phone #plaque{bottom:84px;width:min(320px,40vw)} html.phone #pl-t{font-size:14px;line-height:1.55} html.phone #pl-k{margin-bottom:7px} html.phone #pl-c{margin-top:8px}
+  html.phone #plaque.r{right:clamp(22px,5vw,60px)} html.phone #plaque.l{left:clamp(22px,5vw,60px)}
+  html.phone #song-t{font-size:17px}
+  html.phone #g-mid{top:auto;bottom:78px;gap:8px} html.phone #gate h1{font-size:clamp(30px,6vh + 2.5vw,54px)} html.phone #beat{height:18px;margin:0} html.phone #begin{padding:8px 20px 8px 10px;margin:0} html.phone #status,html.phone #g-k{display:none}
+}
+@media (orientation:portrait){ html.phone #scale{width:calc(100vw - 36px);left:50%} html.phone #walk{right:50%;transform:translateX(50%);bottom:86px} html.phone #hint{bottom:200px} html.phone #plaque{bottom:150px} }
 </style>
 </head>
 <body>
@@ -196,6 +222,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   </div>
   <div class="scale" id="g-scale"><div class="tip" id="g-tip"><span class="nm">Speak to Me</span><small>The far side</small></div><nav class="rail" id="g-rail" aria-label="Start from a place"></nav></div>
 </section>
+<div id="turn" role="dialog" aria-label="Turn your phone sideways">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="6" width="24" height="52" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><line x1="28" y1="52" x2="36" y2="52" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  <p>Turn your phone sideways</p>
+  <small>The walk is made for a wide screen.</small>
+  <button id="upright" class="lab" type="button">Stay upright</button>
+</div>
 <input type="file" id="file" accept="audio/*,.ogg,.oga,.mp3,.m4a,.flac,.wav" tabindex="-1">
 
 <div id="hud">
@@ -210,6 +242,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   <button id="notes-b" class="lab" type="button" aria-label="Show or hide the story notes">Notes on</button>
   <div id="plaque" class="l" aria-live="polite"><p id="pl-k"></p><p id="pl-t"></p><p id="pl-c"></p></div>
   <div id="hint" class="lab">Scroll to walk, drag to look</div>
+  <button id="walk" class="lab" type="button" aria-pressed="false"><svg viewBox="0 0 14 14" aria-hidden="true"><path id="walk-i" d="M3 1.5L12 7L3 12.5Z" fill="currentColor"/></svg><span id="walk-l">Walk</span></button>
   <div id="endnote"><p>Only the heartbeat is left, as it was at the start.</p><button id="again" class="lab" type="button">Walk me back</button></div>
   <div id="scale" class="scale"><div id="tip" class="tip"></div><nav id="rail" class="rail" aria-label="Places along the walk"><span id="pin"></span></nav></div>
 </div>
@@ -228,6 +261,9 @@ const hex = h => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16)
 const norm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* phones only: a touch screen whose short side is under 600px. Laptops (even touch ones) and tablets keep the walk as it was. */
+const PHONE = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
+if (PHONE) document.documentElement.classList.add('phone');
 
 /* =====================================================================
    THE TEN PLACES
@@ -989,6 +1025,7 @@ function model(o, x, y, z, w, h, yaw, pitch, roll) {
 let entered = false, s = 0, target = 0, vel = 0, yaw = 0, pitch = 0, dragging = false, room = -1, reg = -1, regAt = 0, pulse = 0, level = .3, walked = 0, lastT = 0, recenter = 0, landReady = false, hoverTip = '';
 let rew = null, songIx = -2, songLive = null, songTick = 0, hotDark = null, pace = 10, textA = 0, noteNow = null, noteAt = -9, noteT = 0, notesOn = true, curKey = '', veilT = 0, wordsStale = false, gateK = 1, aimed = false;
 const keys = {}, fwd = [0, 0, -1];
+let glide = 0, auto = false;                                          // phones: the swipe's carry-on, and walking by itself
 const MEM = CH.map(() => ({ last: null, seen: -1 }));             // what each place remembers: where its song was when you left, and how far in you have been
 
 /* ---------- audio: one file, two players, crossfading between passages ---------- */
@@ -1130,7 +1167,18 @@ function enter(at) {
   if (at != null) jump(at); else target = Math.max(target, 22);      // the first step is taken for you, so the page turns straight into the walk
   startSound();
   cv.focus({ preventScroll: true });
+  if (PHONE && innerWidth > innerHeight) {                           // on phones held sideways, take the whole screen where the browser allows it (Android); iPhone keeps its bars
+    const de = document.documentElement, fs = de.requestFullscreen || de.webkitRequestFullscreen;
+    try { const p = fs && fs.call(de, { navigationUI: 'hide' }); if (p && p.then) p.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); } catch (e) {}
+  }
 }
+if (PHONE) {
+  $('#upright').addEventListener('click', () => document.documentElement.classList.add('upright'));
+  $('#hint').textContent = 'Swipe up to walk, sideways to look';
+}
+const walkEl = $('#walk');
+function walkUi() { walkEl.classList.toggle('on', auto); walkEl.setAttribute('aria-pressed', String(auto)); $('#walk-l').textContent = auto ? 'Pause' : 'Walk'; $('#walk-i').setAttribute('d', auto ? 'M3 2H6V12H3ZM8 2H11V12H8Z' : 'M3 1.5L12 7L3 12.5Z'); }
+walkEl.addEventListener('click', () => { if (!entered || rew) return; auto = !auto; if (auto && s > MAX_S - 6) { auto = false; rewind(); } walkUi(); });
 $('#sound').addEventListener('click', e => { e.preventDefault(); fileIn.click(); });
 const volEl = $('#volume'); volEl.value = Math.round(A.vol * 100);
 volEl.addEventListener('input', () => { A.vol = volEl.value / 100; if (A.master) A.master.gain.setTargetAtTime(A.vol, A.ctx.currentTime, .05); try { localStorage.setItem('lw-vol', String(A.vol)); } catch (e) {} });
@@ -1159,7 +1207,7 @@ function jump(sT, force) {
 /* walk me back: the whole route in reverse as one unbroken take, in under four seconds */
 function rewind() {
   if (rew || s < 4) return; hush(.7);
-  rew = { from: s, t0: lastT, dur: clamp(s / 900, 1.2, 3.6) };
+  rew = { from: s, t0: lastT, dur: clamp(s / 900, 1.2, 3.6) }; glide = 0; if (auto) { auto = false; walkUi(); }
 }
 $('#again').addEventListener('click', rewind);
 
@@ -1207,16 +1255,20 @@ cv.addEventListener('wheel', e => { e.preventDefault(); if (!entered || rew) ret
 addEventListener('keydown', e => { if (e.target.closest && e.target.closest('button,input')) return; keys[e.code] = true; if (['ArrowUp', 'ArrowDown', 'Space'].includes(e.code)) e.preventDefault(); });
 addEventListener('keyup', e => { keys[e.code] = false; });
 const pts = new Map(); let tMode = '';
-cv.addEventListener('pointerdown', e => { if (!entered || rew) return; cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, touch: e.pointerType === 'touch' }); if (e.pointerType !== 'touch') { dragging = true; cv.classList.add('drag'); } else tMode = pts.size > 1 ? 'look' : ''; });
+cv.addEventListener('pointerdown', e => { if (!entered || rew) return; cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, touch: e.pointerType === 'touch' }); if (e.pointerType !== 'touch') { dragging = true; cv.classList.add('drag'); } else { tMode = pts.size > 1 ? 'look' : ''; glide = 0; fv = 0; ft = e.timeStamp; } });
 cv.addEventListener('pointermove', e => {
   const p = pts.get(e.pointerId); if (!p) return;
   const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
   if (!p.touch) { look(dx, dy); return; }
   if (pts.size > 1) { dragging = true; look(dx / pts.size, dy / pts.size); return; }
   if (!tMode) { const ax = Math.abs(e.clientX - p.sx), ay = Math.abs(e.clientY - p.sy); if (ax + ay < 10) return; tMode = ay > ax ? 'walk' : 'turn'; }
-  if (tMode === 'walk') target = clamp(target - dy * .14, 0, MAX_S); else { dragging = true; look(dx, 0); }
+  if (tMode === 'walk') {
+    const g = PHONE ? clamp(.14 * 700 / innerHeight, .14, .3) : .14, d = -dy * g; target = clamp(target + d, 0, MAX_S);   // phones: a swipe covers more ground on a short screen
+    if (PHONE) { const ms = Math.max(1, e.timeStamp - ft); ft = e.timeStamp; fv = lerp(fv, d / ms * 1000, .4); }
+  } else { dragging = true; look(dx, 0); }
 });
-const upP = e => { pts.delete(e.pointerId); if (!pts.size) { dragging = false; tMode = ''; cv.classList.remove('drag'); } };
+let fv = 0, ft = 0;                                                  // phones: how fast the finger was walking, so a flick carries on like a page does
+const upP = e => { pts.delete(e.pointerId); if (PHONE && tMode === 'walk' && e.type === 'pointerup' && e.timeStamp - ft < 90) glide = clamp(fv, -170, 170); if (!pts.size) { dragging = false; tMode = ''; cv.classList.remove('drag'); } };
 cv.addEventListener('pointerup', upP); cv.addEventListener('pointercancel', upP);
 cv.addEventListener('dblclick', () => { yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)); recenter = 1; });
 function look(dx, dy) { yaw -= dx * LOOK; pitch = clamp(pitch + dy * LOOK, -1.45, 1.45); recenter = 0; }
@@ -1243,6 +1295,8 @@ function frame(ms) {
     if (q >= 1) { rew = null; MEM.forEach(m => { m.last = null; m.seen = -1; }); target = s = 0; yaw = pitch = 0; reg = 0; regAt = performance.now(); room = -1; arrive(-1, 0, true); }
   } else {
     if (entered) { const k = (keys.ArrowUp || keys.KeyW ? 1 : 0) - (keys.ArrowDown || keys.KeyS ? 1 : 0); if (k) target = clamp(target + k * 13 * dt, 0, MAX_S); }
+    if (entered && glide) { target = clamp(target + glide * dt, 0, MAX_S); glide *= Math.exp(-dt * 2.2); if (Math.abs(glide) < 1.5) glide = 0; }
+    if (entered && auto) { target = clamp(target + 11 * dt, 0, MAX_S); if (target >= MAX_S) { auto = false; walkUi(); } }   // a steady stroll: slow enough to read each note as it arrives
     s += (target - s) * (1 - Math.exp(-dt * 3));
   }
   vel = (s - ps) / dt; walked += Math.abs(s - ps); if (!rew && Math.abs(vel) > 3 && Math.abs(vel) < 60) pace = lerp(pace, Math.abs(vel), 1 - Math.exp(-dt * .6));
